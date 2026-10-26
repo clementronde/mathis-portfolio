@@ -148,6 +148,8 @@ interface RecentDocumentProject {
   year: number;
   // Version en ligne (Adobe InDesign) quand elle existe, sinon le PDF local
   pdfUrl: string;
+  // PDF local affiché en aperçu de la première page
+  previewPdf: string;
   links: ProjectLink[];
 }
 
@@ -160,6 +162,7 @@ const RECENT_DOCUMENT_PROJECTS: RecentDocumentProject[] = [
     idea: 'Shoot pour promouvoir le couscous du Bar / Restaurant Le Magnolia.',
     year: 2024,
     pdfUrl: 'https://indd.adobe.com/view/194dda6a-a4ce-4c0e-9c07-368668b6f0c9',
+    previewPdf: '/documents/MAGNOLIA/PDF EXPLICATIF BAR MAGNOLIA.pdf',
     links: [{ label: 'Réseaux sociaux', url: ig('reel/DEaYlBRtlJO') }],
   },
   {
@@ -168,6 +171,7 @@ const RECENT_DOCUMENT_PROJECTS: RecentDocumentProject[] = [
     idea: 'Shoot du tee-shirt familial dans la maison familiale avec des situations, des lieux & objets faisant référence à son histoire.',
     year: 2025,
     pdfUrl: 'https://indd.adobe.com/view/4e21fa44-1273-49e1-b883-079aa96d2198',
+    previewPdf: '/documents/LES RATS/PDF EXPLICATIF LES RATS.pdf',
     links: [{ label: 'Réseaux sociaux', url: ig('reel/DUghlxUDauy') }],
   },
   {
@@ -176,6 +180,7 @@ const RECENT_DOCUMENT_PROJECTS: RecentDocumentProject[] = [
     idea: 'Shoot de la campagne été pour la marque TBS. Backstage + vidéo.',
     year: 2025,
     pdfUrl: 'https://indd.adobe.com/view/589bc269-1127-4a4e-b37e-5552d43b04c7',
+    previewPdf: '/documents/TBS/PDF EXPLICATIF TBS_SÈTE.pdf',
     links: [
       { label: 'Réseaux sociaux', url: ig('reel/DWD1XyfjoQi') },
       { label: 'Réseaux sociaux', url: ig('reel/DWO7ZA0Cabd') },
@@ -187,6 +192,7 @@ const RECENT_DOCUMENT_PROJECTS: RecentDocumentProject[] = [
     idea: 'Shoot d’un maillot collector Motorola x Orange pour une campagne lors de la Coupe du Monde 2026. Photos + backstage vidéo.',
     year: 2026,
     pdfUrl: '/documents/MOTOROLA/PDF EXPLICATIF MOTOROLA.pdf',
+    previewPdf: '/documents/MOTOROLA/PDF EXPLICATIF MOTOROLA.pdf',
     links: [
       { label: 'Réseaux sociaux', url: ig('p/DYhvbL-DeQT') },
       { label: 'Réseaux sociaux', url: ig('p/DaLOxcgDVn9') },
@@ -202,6 +208,7 @@ const RECENT_DOCUMENT_PROJECTS: RecentDocumentProject[] = [
     idea: 'Photographe plateau lors d’un tournage pour NOCLOUT.',
     year: 2024,
     pdfUrl: '/documents/NOCLOUT/PDF EXPLICATIF NOCLOUT.pdf',
+    previewPdf: '/documents/NOCLOUT/PDF EXPLICATIF NOCLOUT.pdf',
     links: [{ label: 'Réseaux sociaux', url: ig('reel/DC9EcZVurO-') }],
   },
   {
@@ -210,6 +217,7 @@ const RECENT_DOCUMENT_PROJECTS: RecentDocumentProject[] = [
     idea: 'Shoot improvisé à Marseille.',
     year: 2026,
     pdfUrl: 'https://indd.adobe.com/view/6aa7866f-5c03-4926-97d8-51c56b91c156',
+    previewPdf: '/documents/MARSEILLE/PDF EXPLICATIF MARSEILLE.pdf',
     links: [{ label: 'Réseaux sociaux', url: ig('reel/DWMbps3jMlq') }],
   },
 ];
@@ -336,7 +344,7 @@ function RecentProjectsColumn({
           style={{ background: selectedProjectId === project.id ? 'rgba(0,0,0,0.06)' : 'transparent' }}
         >
           <FolderIcon size={isMobile ? 22 : 28} />
-          <span className={`${isMobile ? 'text-[11px]' : 'text-[13px]'} font-semibold truncate`}>{project.title}</span>
+          <span className={`${isMobile ? 'text-[11px]' : 'text-[13px]'} font-semibold uppercase truncate`}>{project.title}</span>
           <ChevronRight size={isMobile ? 13 : 18} className="ml-auto shrink-0" style={{ color: 'rgba(0,0,0,0.55)' }} />
         </button>
       ))}
@@ -351,12 +359,22 @@ function RecentProjectDetails({ project, isMobile }: { project: RecentDocumentPr
         type="button"
         onClick={() => openExternal(project.pdfUrl)}
         whileHover={{ y: -2 }}
-        className="flex items-center gap-3 self-start outline-none"
+        className="flex flex-col items-start gap-2 self-start outline-none"
         aria-label={`Ouvrir le PDF ${project.title}`}
       >
-        <div className={`${isMobile ? 'h-[56px] w-[42px]' : 'h-[96px] w-[72px]'} relative flex shrink-0 items-center justify-center rounded-[5px] border border-black/10 bg-white shadow-sm`}>
-          <FileText size={isMobile ? 22 : 34} strokeWidth={1.35} className="text-[#df3b30]" />
-          <span className="absolute bottom-1.5 rounded-sm bg-[#df3b30] px-1.5 py-0.5 text-[7px] font-bold tracking-wide text-white">PDF</span>
+        {/* Aperçu de la première page, comme pour le CV */}
+        <div className={`${isMobile ? 'h-[56px] w-[80px]' : 'h-[96px] w-[136px]'} relative shrink-0 overflow-hidden rounded-[5px] border border-black/10 bg-white shadow-sm`}>
+          <iframe
+            key={project.previewPdf}
+            src={`${encodeSrc(project.previewPdf)}#page=1&toolbar=0&navpanes=0&scrollbar=0&view=FitH`}
+            title={`Aperçu du PDF ${project.title}`}
+            tabIndex={-1}
+            loading="lazy"
+            className="pointer-events-none absolute border-0 bg-white"
+            style={{ width: '130%', height: '130%', left: '-15%', top: '-8%' }}
+            aria-hidden="true"
+          />
+          <span className="absolute bottom-1.5 right-1.5 rounded-sm bg-[#df3b30] px-1.5 py-0.5 text-[7px] font-bold tracking-wide text-white shadow-sm">PDF</span>
         </div>
         <span className={`${isMobile ? 'text-[11px]' : 'text-[13px]'} flex items-center gap-1 font-semibold text-black/70`}>
           Voir le PDF <ExternalLink size={isMobile ? 11 : 13} />
@@ -486,7 +504,7 @@ function RecentItemsList({
           >
             <RecentItemIcon item={item} size={isMobile ? 24 : 36} />
             <span className="min-w-0 flex-1">
-              <span className={`${isMobile ? 'text-[11px]' : 'text-[15px]'} block font-semibold truncate`}>{title}</span>
+              <span className={`${isMobile ? 'text-[11px]' : 'text-[15px]'} block font-semibold uppercase truncate`}>{title}</span>
               <span className={`${isMobile ? 'text-[9px]' : 'text-[11px]'} block truncate`} style={{ color: 'rgba(0,0,0,0.42)' }}>{meta}</span>
             </span>
             <ChevronRight size={isMobile ? 13 : 22} className="shrink-0" style={{ color: 'rgba(0,0,0,0.55)' }} />
@@ -604,6 +622,12 @@ export function FinderWindow() {
     if (!folder) return;
 
     if (folder === RECENT_PROJECTS_FOLDER) {
+      // Sur ordinateur, le dossier s'ouvre en colonnes à droite du Bureau
+      if (!isMobile && activeSection === 'desktop' && !selectedProject) {
+        setDesktopSelectedId(item.id);
+        setRecentDocumentProjectId(null);
+        return;
+      }
       openSection('documents');
       setDocumentsSelected('projets-recents');
       setRecentDocumentProjectId(null);
@@ -641,11 +665,15 @@ export function FinderWindow() {
     .filter((item): item is ResolvedRecentItem => item !== null);
   const recentDocumentProject = RECENT_DOCUMENT_PROJECTS.find((project) => project.id === recentDocumentProjectId) ?? null;
   const isRecentDocumentsView = activeSection === 'documents' && documentsSelected === 'projets-recents';
-  const desktopSelectedItem = DESKTOP_ITEMS.find((item) => item.id === desktopSelectedId) ?? null;
+  // Sans sélection, le premier élément du Bureau (Derniers projets) est ouvert
+  const desktopSelectedItem = DESKTOP_ITEMS.find((item) => item.id === desktopSelectedId) ?? DESKTOP_ITEMS[0] ?? null;
   const desktopSelectedProject = desktopSelectedItem?.action.type === 'photos'
     ? PROJECTS.find((project) => project.id === (desktopSelectedItem.action as { album?: string }).album) ?? null
     : null;
   const isDesktopProjectView = activeSection === 'desktop' && !!desktopSelectedProject;
+  const isDesktopRecentView = activeSection === 'desktop' && !!desktopSelectedItem
+    && getDesktopItemFolder(desktopSelectedItem) === RECENT_PROJECTS_FOLDER;
+  const showRecentProjectsPanel = isRecentDocumentsView || isDesktopRecentView;
   const desktopProjectPhotos = desktopSelectedProject ? getProjectGalleryPhotos(desktopSelectedProject.id) : [];
 
   return (
@@ -680,7 +708,7 @@ export function FinderWindow() {
             }
           >
             <Clock size={isMobile ? 13 : 22} strokeWidth={2} className="shrink-0" />
-            <span className="truncate">Récents</span>
+            <span className="truncate uppercase tracking-wide">Récents</span>
           </button>
 
           <div className={isMobile ? 'mt-3' : 'mt-7'}>
@@ -703,7 +731,7 @@ export function FinderWindow() {
                   }
                 >
                   <Icon size={isMobile ? 13 : 22} strokeWidth={2} className="shrink-0" />
-                  <span className="truncate">{label}</span>
+                  <span className="truncate uppercase tracking-wide">{label}</span>
                 </button>
               );
             })}
@@ -740,7 +768,7 @@ export function FinderWindow() {
                 <ChevronLeft size={isMobile ? 16 : 30} strokeWidth={2.6} />
               </button>
             ) : (
-              <span className={`${isMobile ? 'text-[13px]' : 'text-[20px]'} font-bold`} style={{ color: 'rgba(0,0,0,0.7)' }}>{title}</span>
+              <span className={`${isMobile ? 'text-[13px]' : 'text-[20px]'} font-bold uppercase`} style={{ color: 'rgba(0,0,0,0.7)' }}>{title}</span>
             )}
 
             {selectedProject && (
@@ -757,7 +785,7 @@ export function FinderWindow() {
                 >
                   <ChevronRight size={isMobile ? 16 : 30} strokeWidth={2.6} />
                 </button>
-                <span className={`${isMobile ? 'text-[13px]' : 'text-[20px]'} font-bold truncate ml-1`} style={{ color: 'rgba(0,0,0,0.7)' }}>
+                <span className={`${isMobile ? 'text-[13px]' : 'text-[20px]'} font-bold uppercase truncate ml-1`} style={{ color: 'rgba(0,0,0,0.7)' }}>
                   {selectedProject.title}
                 </span>
               </>
@@ -845,7 +873,7 @@ export function FinderWindow() {
                   transition={{ duration: 0.15 }}
                   className="h-full flex"
                 >
-                  <div className={`${isMobile ? 'w-full px-3 pt-2' : isRecentDocumentsView ? 'w-[190px] px-3 pt-6' : 'w-[285px] px-7 pt-6'} shrink-0`}>
+                  <div className={`${isMobile ? 'w-full px-3 pt-2' : showRecentProjectsPanel ? 'w-[205px] px-3 pt-6' : 'w-[285px] px-7 pt-6'} shrink-0`}>
                     {activeSection === 'recents' ? (
                       <RecentItemsList
                         items={visibleRecentItems}
@@ -861,7 +889,7 @@ export function FinderWindow() {
                           style={{ background: (desktopSelectedId ? item.id === desktopSelectedId : index === 0) ? 'rgba(0,0,0,0.06)' : 'transparent' }}
                         >
                           <DesktopItemThumb item={item} size={isMobile ? 22 : 34} />
-                          <span className={`${isMobile ? 'text-[11px]' : 'text-[15px]'} font-semibold truncate`}>{item.label}</span>
+                          <span className={`${isMobile ? 'text-[11px]' : 'text-[15px]'} font-semibold uppercase truncate`}>{item.label}</span>
                           <ChevronRight size={isMobile ? 13 : 22} className="ml-auto" style={{ color: 'rgba(0,0,0,0.55)' }} />
                         </button>
                       ))
@@ -878,7 +906,7 @@ export function FinderWindow() {
                             style={{ background: documentsSelected === item.id ? 'rgba(0,0,0,0.06)' : 'transparent' }}
                           >
                             <FolderIcon size={isMobile ? 22 : 34} />
-                            <span className={`${isMobile ? 'text-[11px]' : 'text-[15px]'} font-semibold truncate`}>{item.label}</span>
+                            <span className={`${isMobile ? 'text-[11px]' : 'text-[15px]'} font-semibold uppercase truncate`}>{item.label}</span>
                             <ChevronRight size={isMobile ? 13 : 22} className="ml-auto" style={{ color: 'rgba(0,0,0,0.55)' }} />
                           </button>
                         ))}
@@ -922,7 +950,7 @@ export function FinderWindow() {
                           style={{ background: index === 0 ? 'rgba(0,0,0,0.06)' : 'transparent' }}
                         >
                           <FolderIcon coverImage={project.coverImage} color={project.color} size={isMobile ? 22 : 34} />
-                          <span className={`${isMobile ? 'text-[11px]' : 'text-[15px]'} font-semibold truncate`}>{project.title}</span>
+                          <span className={`${isMobile ? 'text-[11px]' : 'text-[15px]'} font-semibold uppercase truncate`}>{project.title}</span>
                           <ChevronRight size={isMobile ? 13 : 22} className="ml-auto" style={{ color: 'rgba(0,0,0,0.55)' }} />
                         </button>
                       ))
@@ -933,7 +961,7 @@ export function FinderWindow() {
                       <div className="w-px h-full" style={{ background: 'rgba(0,0,0,0.08)' }} />
                       <div
                         className={`flex-1 min-w-0 ${
-                          isRecentDocumentsView || isDesktopProjectView
+                          showRecentProjectsPanel || isDesktopProjectView
                             ? 'flex items-stretch'
                             : 'px-10 pb-12 flex items-center justify-center'
                         }`}
@@ -958,7 +986,7 @@ export function FinderWindow() {
                         ) : isDesktopProjectView && desktopSelectedProject ? (
                           <div className="flex-1 min-w-0 overflow-y-auto px-6 pt-6 pb-10">
                             <div className="mb-4 flex items-baseline gap-2">
-                              <span className="text-[15px] font-semibold">{desktopSelectedProject.title}</span>
+                              <span className="text-[15px] font-semibold uppercase">{desktopSelectedProject.title}</span>
                               <span className="text-[12px]" style={{ color: '#0a84ff' }}>
                                 {desktopSelectedProject.images.length} éléments
                               </span>
@@ -980,6 +1008,26 @@ export function FinderWindow() {
                               ))}
                             </div>
                           </div>
+                        ) : showRecentProjectsPanel ? (
+                          <>
+                            <div className="w-[220px] shrink-0 overflow-y-auto px-3 pt-6">
+                              <RecentProjectsColumn
+                                selectedProjectId={recentDocumentProjectId}
+                                isMobile={false}
+                                onSelectProject={(project) => setRecentDocumentProjectId(project.id)}
+                              />
+                            </div>
+                            <div className="w-px h-full shrink-0" style={{ background: 'rgba(0,0,0,0.08)' }} />
+                            <div className="flex-1 min-w-0 overflow-y-auto px-5 pt-7 pb-10">
+                              {recentDocumentProject ? (
+                                <RecentProjectDetails project={recentDocumentProject} isMobile={false} />
+                              ) : (
+                                <div className="pt-10 text-center text-[13px]" style={{ color: 'rgba(0,0,0,0.38)' }}>
+                                  Sélectionnez un projet
+                                </div>
+                              )}
+                            </div>
+                          </>
                         ) : activeSection === 'desktop' ? (
                           <div className="flex flex-wrap gap-6 justify-center">
                             {DESKTOP_ITEMS.map((item) => (
@@ -1000,26 +1048,6 @@ export function FinderWindow() {
                           </div>
                         ) : activeSection === 'documents' && documentsSelected === 'cv' ? (
                           <CvPreview compact={false} onOpen={openCvFile} />
-                        ) : isRecentDocumentsView ? (
-                          <>
-                            <div className="w-[200px] shrink-0 overflow-y-auto px-3 pt-6">
-                              <RecentProjectsColumn
-                                selectedProjectId={recentDocumentProjectId}
-                                isMobile={false}
-                                onSelectProject={(project) => setRecentDocumentProjectId(project.id)}
-                              />
-                            </div>
-                            <div className="w-px h-full shrink-0" style={{ background: 'rgba(0,0,0,0.08)' }} />
-                            <div className="flex-1 min-w-0 overflow-y-auto px-5 pt-7 pb-10">
-                              {recentDocumentProject ? (
-                                <RecentProjectDetails project={recentDocumentProject} isMobile={false} />
-                              ) : (
-                                <div className="pt-10 text-center text-[13px]" style={{ color: 'rgba(0,0,0,0.38)' }}>
-                                  Sélectionnez un projet
-                                </div>
-                              )}
-                            </div>
-                          </>
                         ) : visibleProjects[0] ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
@@ -1065,6 +1093,10 @@ export function FinderWindow() {
             onClose={() => setDesktopLightboxIndex(null)}
             onPrev={() => setDesktopLightboxIndex((i) => (i! - 1 + desktopProjectPhotos.length) % desktopProjectPhotos.length)}
             onNext={() => setDesktopLightboxIndex((i) => (i! + 1) % desktopProjectPhotos.length)}
+            onOpenAlbum={() => {
+              setDesktopLightboxIndex(null);
+              openPhotosAlbum(desktopProjectPhotos[desktopLightboxIndex].projectId);
+            }}
           />
         )}
       </AnimatePresence>

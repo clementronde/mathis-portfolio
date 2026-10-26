@@ -2,22 +2,26 @@
 import { motion } from 'framer-motion';
 import { ChevronRight } from 'lucide-react';
 import { useWindowStore } from '@/store/useWindowStore';
+import { encodeSrc } from '@/utils/path';
+
+const WIDGET_PROJECT_ID = 'motorola';
+const WIDGET_PHOTO_SRC = '/images/projects/26-05 MOTOROLA/HEA00510.avif';
 
 export function HomeNotifications() {
   const openWindow = useWindowStore((state) => state.openWindow);
+  const openPhotosAlbum = useWindowStore((state) => state.openPhotosAlbum);
 
   return (
     <motion.div
-      data-tour="widgets"
       className="absolute left-3 sm:left-5 top-3 sm:top-5 z-0 flex w-[210px] sm:w-[260px] flex-col gap-2.5 select-none"
       initial={{ opacity: 0, y: -12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.2, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
     >
-      {/* Photos widget */}
+      {/* Photos widget : ouvre l'album du dernier projet d'actualité */}
       <button
         type="button"
-        onClick={() => openWindow('photos')}
+        onClick={() => openPhotosAlbum(WIDGET_PROJECT_ID)}
         className="overflow-hidden rounded-2xl bg-white/95 text-left shadow-[0_10px_30px_rgba(0,0,0,0.25)] backdrop-blur-xl transition-transform hover:scale-[1.02] active:scale-[0.99]"
       >
         <div className="flex items-center gap-2 px-3 pt-2.5 pb-2">
@@ -33,8 +37,8 @@ export function HomeNotifications() {
         <div className="aspect-[16/10] w-full">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/images/desktop/Couscous.png"
-            alt="Aperçu Photos"
+            src={encodeSrc(WIDGET_PHOTO_SRC)}
+            alt="Aperçu du projet Motorola"
             className="h-full w-full object-cover"
             draggable={false}
           />

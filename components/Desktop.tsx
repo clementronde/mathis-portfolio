@@ -1,11 +1,11 @@
 'use client';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useWindowStore } from '@/store/useWindowStore';
 import { HomeNotifications } from './HomeNotifications';
 import { Dock } from './Dock';
 import { DesktopItem } from './DesktopItem';
-import { DESKTOP_FOLDER_PREFIX, FinderWindow, RECENT_DOCUMENT_PROJECT_COUNT } from './FinderWindow';
+import { FinderWindow, RECENT_DOCUMENT_PROJECT_COUNT } from './FinderWindow';
 import { MailWindow } from './MailWindow';
 import { NotesWindow } from './NotesWindow';
 import { PhotosWindow } from './PhotosWindow';
@@ -20,7 +20,6 @@ import { PROJECTS } from '@/data/projects';
 import { PHOTOS } from '@/data/photos';
 import { DESKTOP_ITEMS } from '@/data/desktopItems';
 import { encodeSrc } from '@/utils/path';
-import { DesktopTour } from './DesktopTour';
 
 
 const WINDOWS: { id: AppId; element: React.ReactNode }[] = [
@@ -39,7 +38,6 @@ const STATIC_PRELOAD_IMAGES = [
   '/images/wallpaper.avif',
   '/images/desktop/wallpaperverouillage.avif',
   '/images/desktop/Ellipsemathis.png',
-  '/images/desktop/Couscous.png',
   '/images/desktop/FilesRedDerniersProjets.png',
   '/images/icons/Findericon.png',
   '/images/icons/Mailicon.png',
@@ -128,13 +126,8 @@ export function Desktop() {
   const [desktopLightboxImage, setDesktopLightboxImage] = useState<string | null>(null);
   const [preloadCompleteCount, setPreloadCompleteCount] = useState(0);
   const [preloadReady, setPreloadReady] = useState(false);
-  const [showTour, setShowTour] = useState(false);
-  // À la fin de la visite, l'icône Photos du dock est mise en avant jusqu'à son ouverture
+  // À l'arrivée sur le bureau, l'icône Photos du dock est mise en avant jusqu'à son ouverture
   const [photosHint, setPhotosHint] = useState(false);
-  const finishTour = useCallback(() => {
-    setShowTour(false);
-    setPhotosHint(true);
-  }, []);
   const photosOpen = openWindows.includes('photos');
   useEffect(() => {
     if (photosOpen) setPhotosHint(false);
@@ -211,8 +204,8 @@ export function Desktop() {
   useEffect(() => {
     if (locked) return;
 
-    const tourTimer = window.setTimeout(() => setShowTour(true), 780);
-    return () => window.clearTimeout(tourTimer);
+    const hintTimer = window.setTimeout(() => setPhotosHint(true), 780);
+    return () => window.clearTimeout(hintTimer);
   }, [locked]);
 
   return (
@@ -237,7 +230,7 @@ export function Desktop() {
         <HomeNotifications />
 
         {/* Desktop collage — toutes tailles, largeurs réduites sur mobile */}
-        <div ref={desktopItemsRef} data-tour="desktop-items" className="pointer-events-none absolute inset-0 z-[10]">
+        <div ref={desktopItemsRef} className="pointer-events-none absolute inset-0 z-[10]">
           {DESKTOP_ITEMS.map((item) => (
             <DesktopItem
               key={item.id}
@@ -274,9 +267,7 @@ export function Desktop() {
                 }
 
                 if (item.action.type === 'photos') {
-                  // Sur ordinateur, la photo ouvre le dossier Bureau du Finder ; sur mobile, l'album Photos
-                  if (isMobile) openPhotosAlbum(item.action.album ?? null);
-                  else openWindow('finder', `${DESKTOP_FOLDER_PREFIX}${item.id}`);
+                  openPhotosAlbum(item.action.album ?? null);
                   return;
                 }
 
@@ -306,9 +297,7 @@ export function Desktop() {
           </div>
         </div>
 
-        <Dock highlightPhotos={photosHint && !showTour} onPhotosClick={() => setPhotosHint(false)} />
-
-        {showTour && <DesktopTour onFinish={finishTour} />}
+        <Dock highlightPhotos={photosHint} onPhotosClick={() => setPhotosHint(false)} />
       </motion.div>
 
       {/* ── Lock screen overlay ── */}

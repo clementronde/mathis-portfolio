@@ -44,6 +44,7 @@ const ALL_PHOTOS = PROJECTS_NEWEST_FIRST.flatMap((proj) =>
       description: proj.description,
       camera: proj.camera,
       instagram: proj.instagram ?? [],
+      pdf: proj.pdf,
       key: `${proj.id}-${i}`,
     }))
 );
@@ -54,6 +55,12 @@ const PROJECT_COVERS = PROJECTS_NEWEST_FIRST.flatMap((proj) => {
   const cover = photos.find((photo) => photo.src === proj.coverImage) ?? photos[0];
   return cover ? [cover] : [];
 });
+
+// Collection affichée derrière un album (pour le retour) ; sans album, l'app s'ouvre sur Focus
+function albumCollection(projectId: string | null): PhotoCollection {
+  const project = PROJECTS.find((p) => p.id === projectId);
+  return project ? getProjectCollection(project) : 'focus';
+}
 
 const ZOOM_MIN = 0;
 const ZOOM_MAX = 5;
@@ -68,7 +75,7 @@ export function PhotosWindow() {
   const photosAlbum = useWindowStore((state) => state.photosAlbum);
   const photosNavigationVersion = useWindowStore((state) => state.photosNavigationVersion);
   const [selectedProject, setSelectedProject] = useState<string | null>(photosAlbum);
-  const [selectedCollection, setSelectedCollection] = useState<PhotoCollection | null>(null);
+  const [selectedCollection, setSelectedCollection] = useState<PhotoCollection | null>(() => albumCollection(photosAlbum));
   const [viewer, setViewer] = useState<{ projectId: string; index: number } | null>(null);
   const [zoomLevel, setZoomLevel] = useState(DEFAULT_ZOOM);
   const [isMobile, setIsMobile] = useState(false);
@@ -85,7 +92,7 @@ export function PhotosWindow() {
   // Ouverture depuis une image du bureau : on arrive directement sur l'album
   useEffect(() => {
     setSelectedProject(photosAlbum);
-    setSelectedCollection(null);
+    setSelectedCollection(albumCollection(photosAlbum));
     setViewer(null);
   }, [photosAlbum, photosNavigationVersion]);
 
@@ -226,19 +233,19 @@ export function PhotosWindow() {
         >
           <button
             onClick={() => showLibrary(null)}
-            className={`flex items-center ${isMobile ? 'gap-1.5 py-1.5 mx-[6px] text-[10px]' : 'gap-3 py-2 mx-[22px] text-[17px]'} px-0 rounded-lg font-medium transition-colors`}
+            className={`flex items-center ${isMobile ? 'gap-1.5 py-1.5 mx-[6px] text-[10px]' : 'gap-3 py-2 mx-[22px] text-[15px]'} px-0 rounded-lg font-semibold transition-colors`}
             style={{
               background: !selectedProject && !selectedCollection ? 'rgba(0,0,0,0.045)' : 'transparent',
               color: '#1d1d1f',
             }}
           >
             <ImageIcon size={isMobile ? 13 : 22} className="shrink-0" strokeWidth={2} />
-            <span className="truncate">Bibliothèque</span>
+            <span className="truncate uppercase tracking-wide">Bibliothèque</span>
           </button>
           {!isMobile && (
             <>
               <div className="mx-[22px] mt-1 mb-1 text-[12px]" style={{ color: 'rgba(60,60,67,0.45)' }}>{ALL_PHOTOS.length} photos</div>
-              <div className="mt-6 mb-4 px-[28px] text-[13px] font-semibold" style={{ color: 'rgba(60,60,67,0.68)' }}>Collections</div>
+              <div className="mt-6 mb-4 px-[28px] text-[12px] font-semibold uppercase tracking-wide" style={{ color: 'rgba(60,60,67,0.68)' }}>Collections</div>
             </>
           )}
           {isMobile && <div className="mx-[6px] mt-3 mb-2 text-[9px] font-semibold uppercase tracking-wide" style={{ color: 'rgba(60,60,67,0.5)' }}>Collections</div>}
@@ -281,7 +288,7 @@ export function PhotosWindow() {
                 <ChevronLeft size={isMobile ? 16 : 20} strokeWidth={2.4} />
               </button>
             )}
-            <span className={`${isMobile ? 'text-[13px]' : 'text-[23px]'} font-bold truncate min-w-0`} style={{ color: 'rgba(0,0,0,0.7)' }}>
+            <span className={`${isMobile ? 'text-[13px]' : 'text-[23px]'} font-bold uppercase truncate min-w-0`} style={{ color: 'rgba(0,0,0,0.7)' }}>
               {currentProject ? currentProject.title : currentCollection ? currentCollection.label : 'Bibliothèque'}
             </span>
             <span className={`${isMobile ? 'text-[11px]' : 'text-[14px]'} ml-1 shrink-0`} style={{ color: 'rgba(0,0,0,0.35)' }}>
@@ -368,6 +375,11 @@ export function PhotosWindow() {
             onClose={() => setViewer(null)}
             onPrev={() => stepViewer(-1)}
             onNext={() => stepViewer(1)}
+            // Depuis une collection, on peut ouvrir l'album complet du projet
+            onOpenAlbum={selectedProject === viewer.projectId ? undefined : () => {
+              setViewer(null);
+              setSelectedProject(viewer.projectId);
+            }}
           />
         )}
       </AnimatePresence>
@@ -401,9 +413,11 @@ export function PhotoViewer({
   onClose,
   onPrev,
   onNext,
+  onOpenAlbum,
 }: {
   photo: GalleryPhoto;
   hasSiblings: boolean;
+  onOpenAlbum?: () => void;
   onClose: () => void;
   onPrev: () => void;
   onNext: () => void;
@@ -498,6 +512,22 @@ export function PhotoViewer({
                       {photo.instagram.length > 1 ? `Voir ici ${index + 1}` : 'Voir ici'}
                     </a>
                   ))}
+                </dd>
+              </div>
+            )}
+            {onOpenAlbum && (
+              <div>
+                <dt>Album</dt>
+                <dd><button type="button" onClick={onOpenAlbum}>Voir toutes les photos</button></dd>
+              </div>
+            )}
+            {photo.pdf && (
+              <div>
+                <dt>PDF</dt>
+                <dd>
+                  <a href={photo.pdf.startsWith('/') ? encodeSrc(photo.pdf) : photo.pdf} target="_blank" rel="noopener noreferrer">
+                    Voir le PDF
+                  </a>
                 </dd>
               </div>
             )}

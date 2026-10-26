@@ -11,6 +11,8 @@ export interface Project {
   // Infos reprises des commentaires de la maquette Figma
   camera?: string;
   instagram?: string[];
+  // PDF explicatif du projet (version en ligne quand elle existe, sinon le PDF local)
+  pdf?: string;
 }
 
 const p = (folder: string, ...files: string[]) =>
@@ -201,6 +203,7 @@ export const PROJECTS: Project[] = [
     instagram: [
       'https://www.instagram.com/p/DB7GQi6tDXn/',
     ],
+    pdf: '/documents/NOCLOUT/PDF EXPLICATIF NOCLOUT.pdf',
   },
   {
     id: 'shoot-ali',
@@ -313,6 +316,7 @@ export const PROJECTS: Project[] = [
       'https://www.instagram.com/p/DMv7M8ZNoOL/',
       'https://www.instagram.com/p/DMv7t5vtb4v/',
     ],
+    pdf: 'https://indd.adobe.com/view/4e21fa44-1273-49e1-b883-079aa96d2198',
   },
   {
     id: 'hendaye',
@@ -400,6 +404,7 @@ export const PROJECTS: Project[] = [
       'https://www.instagram.com/reel/DWD1XyfjoQi/',
       'https://www.instagram.com/reel/DWO7ZA0Cabd/',
     ],
+    pdf: 'https://indd.adobe.com/view/589bc269-1127-4a4e-b37e-5552d43b04c7',
   },
   {
     id: 'heaven-alterants',
@@ -452,6 +457,7 @@ export const PROJECTS: Project[] = [
       'https://www.instagram.com/p/DaLOxcgDVn9/',
       'https://www.instagram.com/p/DZp47ILDTg7/',
     ],
+    pdf: '/documents/MOTOROLA/PDF EXPLICATIF MOTOROLA.pdf',
   },
   {
     id: 'road-trip-spain',
@@ -483,6 +489,7 @@ export const PROJECTS: Project[] = [
     instagram: [
       'https://www.instagram.com/reel/DWMbps3jMlq/',
     ],
+    pdf: 'https://indd.adobe.com/view/6aa7866f-5c03-4926-97d8-51c56b91c156',
   },
   {
     id: 'lisboa',
@@ -515,8 +522,8 @@ export const PROJECTS: Project[] = [
 export type PhotoCollection = 'chroniques' | 'focus';
 
 export const PHOTO_COLLECTIONS: { id: PhotoCollection; label: string }[] = [
-  { id: 'chroniques', label: 'Chroniques' },
-  { id: 'focus', label: 'Focus' },
+  { id: 'chroniques', label: 'CHRONIQUES' },
+  { id: 'focus', label: 'FOCUS' },
 ];
 
 // D'après les commentaires de la maquette Figma (page Photos) : tout le reste est en Chroniques
