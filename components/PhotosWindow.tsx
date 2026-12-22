@@ -27,10 +27,13 @@ function photoDisplayName(projectTitle: string, index: number, src: string) {
   return `${base}_${String(index + 1).padStart(2, '0')}.${ext}`;
 }
 
-// Flatten all project images into a single list, tagged by project id
+const isVideo = (src: string) => /\.mp4$/i.test(src);
+const videoPoster = (src: string) => src.replace(/\.mp4$/i, '.webp');
+
+// Flatten all project images into a single list, tagged by project id (les GIF animés ferment l'album)
 const ALL_PHOTOS = PROJECTS_NEWEST_FIRST.flatMap((proj) =>
-  proj.images
-    .filter((img) => /\.(avif|jpg|jpeg|JPG|webp|png)$/i.test(img))
+  [...proj.images, ...(proj.videos ?? [])]
+    .filter((img) => /\.(avif|jpg|jpeg|JPG|webp|png|mp4)$/i.test(img))
     .map((img, i) => ({
       src: img,
       name: photoDisplayName(proj.title, i, img),
@@ -244,14 +247,14 @@ export function PhotosWindow() {
           </button>
           {!isMobile && (
             <>
-              <div className="mx-[22px] mt-1 mb-1 text-[12px]" style={{ color: 'rgba(60,60,67,0.45)' }}>{ALL_PHOTOS.length} photos</div>
+              <div className="mx-[22px] mt-1 mb-1 text-[12px]" style={{ color: 'rgba(60,60,67,0.45)' }}>{ALL_PHOTOS.filter((p) => !isVideo(p.src)).length} photos</div>
               <div className="mt-6 mb-4 px-[28px] text-[12px] font-semibold uppercase tracking-wide" style={{ color: 'rgba(60,60,67,0.68)' }}>Collections</div>
             </>
           )}
           {isMobile && <div className="mx-[6px] mt-3 mb-2 text-[9px] font-semibold uppercase tracking-wide" style={{ color: 'rgba(60,60,67,0.5)' }}>Collections</div>}
           {PHOTO_COLLECTIONS.map((collection) => {
             const Icon = collection.id === 'chroniques' ? BookOpen : Aperture;
-            const count = ALL_PHOTOS.filter((p) => p.collection === collection.id).length;
+            const count = ALL_PHOTOS.filter((p) => p.collection === collection.id && !isVideo(p.src)).length;
             return (
               <button
                 key={collection.id}
@@ -292,7 +295,7 @@ export function PhotosWindow() {
               {currentProject ? currentProject.title : currentCollection ? currentCollection.label : 'Bibliothèque'}
             </span>
             <span className={`${isMobile ? 'text-[11px]' : 'text-[14px]'} ml-1 shrink-0`} style={{ color: 'rgba(0,0,0,0.35)' }}>
-              · {filtered.length} {selectedProject ? 'photos' : 'projets'}
+              · {filtered.length} {!selectedProject ? 'projets' : currentProject?.videos ? 'éléments' : 'photos'}
             </span>
             <div className="ml-auto flex shrink-0 items-center gap-1.5" style={{ color: 'rgba(0,0,0,0.52)' }}>
               <button
@@ -348,13 +351,17 @@ export function PhotosWindow() {
                     className="photos-masonry-tile"
                     style={{ background: photo.color }}
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={encodeSrc(photo.src)}
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                    />
+                    {isVideo(photo.src) ? (
+                      <HoverVideo src={photo.src} autoPlay={isMobile} />
+                    ) : (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={encodeSrc(photo.src)}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    )}
                     <span className="photos-masonry-info" aria-hidden="true">
                       <strong>{photo.projectTitle}</strong>
                       <span>{photo.location} · {photo.year}</span>
@@ -388,6 +395,39 @@ export function PhotosWindow() {
 }
 
 type GalleryPhoto = (typeof ALL_PHOTOS)[number];
+
+// GIF d'un projet : image fixe, animée au survol ou au focus de la vignette (en continu sur mobile, sans survol)
+function HoverVideo({ src, autoPlay }: { src: string; autoPlay: boolean }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const video = ref.current;
+    const tile = video?.closest('button');
+    if (!video || !tile) return;
+
+    const play = () => { video.play().catch(() => undefined); };
+    if (autoPlay) {
+      play();
+      return;
+    }
+
+    const stop = () => {
+      video.pause();
+      video.currentTime = 0;
+    };
+    tile.addEventListener('pointerenter', play);
+    tile.addEventListener('pointerleave', stop);
+    tile.addEventListener('focus', play);
+    tile.addEventListener('blur', stop);
+    return () => {
+      tile.removeEventListener('pointerenter', play);
+      tile.removeEventListener('pointerleave', stop);
+      tile.removeEventListener('focus', play);
+      tile.removeEventListener('blur', stop);
+    };
+  }, [autoPlay, src]);
+
+  return <video ref={ref} src={encodeSrc(src)} poster={encodeSrc(videoPoster(src))} preload="none" muted loop playsInline />;
+}
 
 // Toutes les photos d'un projet avec leurs infos, pour ouvrir la visionneuse ailleurs (Finder)
 export function getProjectGalleryPhotos(projectId: string) {
@@ -482,22 +522,39 @@ export function PhotoViewer({
       >
         <div className="photo-viewer-media">
           <div className="photo-viewer-image" style={imageBoxStyle}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              key={photo.key}
-              src={encodeSrc(photo.src)}
-              alt={`${photo.projectTitle} — ${photo.location}`}
-              onLoad={(event) => {
-                const img = event.currentTarget;
-                if (img.naturalHeight > 0) setRatio(img.naturalWidth / img.naturalHeight);
-              }}
-            />
+            {isVideo(photo.src) ? (
+              <video
+                key={photo.key}
+                src={encodeSrc(photo.src)}
+                poster={encodeSrc(videoPoster(photo.src))}
+                aria-label={`${photo.projectTitle} — ${photo.location}`}
+                autoPlay
+                muted
+                loop
+                playsInline
+                onLoadedMetadata={(event) => {
+                  const video = event.currentTarget;
+                  if (video.videoHeight > 0) setRatio(video.videoWidth / video.videoHeight);
+                }}
+              />
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                key={photo.key}
+                src={encodeSrc(photo.src)}
+                alt={`${photo.projectTitle} — ${photo.location}`}
+                onLoad={(event) => {
+                  const img = event.currentTarget;
+                  if (img.naturalHeight > 0) setRatio(img.naturalWidth / img.naturalHeight);
+                }}
+              />
+            )}
           </div>
         </div>
 
         <div className="photo-viewer-details" style={detailsStyle}>
           <h2>{photo.name}</h2>
-          <p>Image {fileFormat(photo.src)}{fileSize ? ` · ${formatFileSize(fileSize)}` : ''}</p>
+          <p>{isVideo(photo.src) ? 'Vidéo' : 'Image'} {fileFormat(photo.src)}{fileSize ? ` · ${formatFileSize(fileSize)}` : ''}</p>
           <dl>
             <div><dt>Année</dt><dd>{photo.year}</dd></div>
             <div><dt>{photo.collection === 'focus' ? 'Marque' : 'Projet'}</dt><dd>{photo.projectTitle}</dd></div>

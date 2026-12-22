@@ -84,6 +84,8 @@ const SIDEBAR_ITEMS = [
 ] satisfies { id: FinderSection; label: string; icon: typeof Monitor }[];
 
 const CV_FILE_PATH = '/documents/CV-Mathis-Straebler.pdf';
+// Aperçus = première page des PDF exportée en image : à régénérer si un PDF change
+const CV_PREVIEW_IMAGE = '/images/previews/cv.webp';
 
 type DocumentsSelection = 'cv' | 'projets-recents';
 
@@ -104,32 +106,20 @@ function getDesktopFolderItemId(folder: string | null) {
 const CV_FILE_LABEL = 'CV de Mathis Straebler';
 
 function CvPreview({ compact, onOpen }: { compact: boolean; onOpen: () => void }) {
-  const previewSrc = `${encodeSrc(CV_FILE_PATH)}#page=1&toolbar=0&navpanes=0&scrollbar=0&view=FitH`;
-
   return (
     <motion.button
       type="button"
       onClick={onOpen}
       whileHover={{ y: -2 }}
-      className={`flex outline-none ${compact ? 'w-full items-center gap-3 text-left' : 'flex-col items-center gap-2'}`}
+      className={`flex outline-none ${compact ? 'w-full items-center gap-3 text-left' : 'w-[min(100%,900px,90vh)] flex-col items-center gap-2'}`}
       aria-label={`Ouvrir ${CV_FILE_LABEL}`}
     >
       <div
-        className={`relative shrink-0 overflow-hidden rounded-[5px] border border-black/10 bg-white shadow-sm ${compact ? 'h-[42px] w-[56px]' : 'h-[125px] w-[178px]'}`}
+        className={`relative shrink-0 overflow-hidden rounded-[5px] border border-black/10 bg-white shadow-sm ${compact ? 'w-[60px]' : 'w-full'}`}
       >
-        <iframe
-          src={previewSrc}
-          title={`Aperçu de ${CV_FILE_LABEL}`}
-          tabIndex={-1}
-          loading="lazy"
-          className="pointer-events-none absolute border-0 bg-white"
-          style={compact
-            ? { width: '146%', height: '146%', left: '-23%', top: '-12%' }
-            : { width: '130%', height: '130%', left: '-15%', top: '-8%' }
-          }
-          aria-hidden="true"
-        />
-        <span className="absolute bottom-2 right-2 rounded-sm bg-[#df3b30] px-1.5 py-0.5 text-[7px] font-bold tracking-wide text-white shadow-sm">PDF</span>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={CV_PREVIEW_IMAGE} alt="" className="block h-auto w-full" draggable={false} />
+        <span className="absolute bottom-1 right-1 rounded-sm bg-[#df3b30] px-1.5 py-0.5 text-[7px] font-bold tracking-wide text-white shadow-sm">PDF</span>
       </div>
       <span className={`${compact ? 'text-[11px]' : 'max-w-[190px] text-[11px] text-center'} font-semibold text-black/65`}>{CV_FILE_LABEL}</span>
     </motion.button>
@@ -148,8 +138,8 @@ interface RecentDocumentProject {
   year: number;
   // Version en ligne (Adobe InDesign) quand elle existe, sinon le PDF local
   pdfUrl: string;
-  // PDF local affiché en aperçu de la première page
-  previewPdf: string;
+  // Première page du PDF en image, affichée entière
+  previewImage: string;
   links: ProjectLink[];
 }
 
@@ -162,7 +152,7 @@ const RECENT_DOCUMENT_PROJECTS: RecentDocumentProject[] = [
     idea: 'Shoot pour promouvoir le couscous du Bar / Restaurant Le Magnolia.',
     year: 2024,
     pdfUrl: 'https://indd.adobe.com/view/194dda6a-a4ce-4c0e-9c07-368668b6f0c9',
-    previewPdf: '/documents/MAGNOLIA/PDF EXPLICATIF BAR MAGNOLIA.pdf',
+    previewImage: '/images/previews/magnolia.webp',
     links: [{ label: 'Réseaux sociaux', url: ig('reel/DEaYlBRtlJO') }],
   },
   {
@@ -171,7 +161,7 @@ const RECENT_DOCUMENT_PROJECTS: RecentDocumentProject[] = [
     idea: 'Shoot du tee-shirt familial dans la maison familiale avec des situations, des lieux & objets faisant référence à son histoire.',
     year: 2025,
     pdfUrl: 'https://indd.adobe.com/view/4e21fa44-1273-49e1-b883-079aa96d2198',
-    previewPdf: '/documents/LES RATS/PDF EXPLICATIF LES RATS.pdf',
+    previewImage: '/images/previews/les-rats.webp',
     links: [{ label: 'Réseaux sociaux', url: ig('reel/DUghlxUDauy') }],
   },
   {
@@ -180,7 +170,7 @@ const RECENT_DOCUMENT_PROJECTS: RecentDocumentProject[] = [
     idea: 'Shoot de la campagne été pour la marque TBS. Backstage + vidéo.',
     year: 2025,
     pdfUrl: 'https://indd.adobe.com/view/589bc269-1127-4a4e-b37e-5552d43b04c7',
-    previewPdf: '/documents/TBS/PDF EXPLICATIF TBS_SÈTE.pdf',
+    previewImage: '/images/previews/tbs.webp',
     links: [
       { label: 'Réseaux sociaux', url: ig('reel/DWD1XyfjoQi') },
       { label: 'Réseaux sociaux', url: ig('reel/DWO7ZA0Cabd') },
@@ -192,7 +182,7 @@ const RECENT_DOCUMENT_PROJECTS: RecentDocumentProject[] = [
     idea: 'Shoot d’un maillot collector Motorola x Orange pour une campagne lors de la Coupe du Monde 2026. Photos + backstage vidéo.',
     year: 2026,
     pdfUrl: '/documents/MOTOROLA/PDF EXPLICATIF MOTOROLA.pdf',
-    previewPdf: '/documents/MOTOROLA/PDF EXPLICATIF MOTOROLA.pdf',
+    previewImage: '/images/previews/motorola.webp',
     links: [
       { label: 'Réseaux sociaux', url: ig('p/DYhvbL-DeQT') },
       { label: 'Réseaux sociaux', url: ig('p/DaLOxcgDVn9') },
@@ -208,7 +198,7 @@ const RECENT_DOCUMENT_PROJECTS: RecentDocumentProject[] = [
     idea: 'Photographe plateau lors d’un tournage pour NOCLOUT.',
     year: 2024,
     pdfUrl: '/documents/NOCLOUT/PDF EXPLICATIF NOCLOUT.pdf',
-    previewPdf: '/documents/NOCLOUT/PDF EXPLICATIF NOCLOUT.pdf',
+    previewImage: '/images/previews/noclout.webp',
     links: [{ label: 'Réseaux sociaux', url: ig('reel/DC9EcZVurO-') }],
   },
   {
@@ -217,7 +207,7 @@ const RECENT_DOCUMENT_PROJECTS: RecentDocumentProject[] = [
     idea: 'Shoot improvisé à Marseille.',
     year: 2026,
     pdfUrl: 'https://indd.adobe.com/view/6aa7866f-5c03-4926-97d8-51c56b91c156',
-    previewPdf: '/documents/MARSEILLE/PDF EXPLICATIF MARSEILLE.pdf',
+    previewImage: '/images/previews/marseille.webp',
     links: [{ label: 'Réseaux sociaux', url: ig('reel/DWMbps3jMlq') }],
   },
 ];
@@ -359,20 +349,19 @@ function RecentProjectDetails({ project, isMobile }: { project: RecentDocumentPr
         type="button"
         onClick={() => openExternal(project.pdfUrl)}
         whileHover={{ y: -2 }}
-        className="flex flex-col items-start gap-2 self-start outline-none"
+        // L'aperçu suit la largeur de la colonne : il grandit avec la fenêtre
+        className={`${isMobile ? 'w-[140px]' : 'w-[min(100%,760px,72vh)]'} flex flex-col items-start gap-2 self-start outline-none`}
         aria-label={`Ouvrir le PDF ${project.title}`}
       >
         {/* Aperçu de la première page, comme pour le CV */}
-        <div className={`${isMobile ? 'h-[56px] w-[80px]' : 'h-[96px] w-[136px]'} relative shrink-0 overflow-hidden rounded-[5px] border border-black/10 bg-white shadow-sm`}>
-          <iframe
-            key={project.previewPdf}
-            src={`${encodeSrc(project.previewPdf)}#page=1&toolbar=0&navpanes=0&scrollbar=0&view=FitH`}
-            title={`Aperçu du PDF ${project.title}`}
-            tabIndex={-1}
-            loading="lazy"
-            className="pointer-events-none absolute border-0 bg-white"
-            style={{ width: '130%', height: '130%', left: '-15%', top: '-8%' }}
-            aria-hidden="true"
+        <div className="relative w-full shrink-0 overflow-hidden rounded-[5px] border border-black/10 bg-white shadow-sm">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            key={project.previewImage}
+            src={project.previewImage}
+            alt=""
+            className="block aspect-[4/3] w-full object-contain"
+            draggable={false}
           />
           <span className="absolute bottom-1.5 right-1.5 rounded-sm bg-[#df3b30] px-1.5 py-0.5 text-[7px] font-bold tracking-wide text-white shadow-sm">PDF</span>
         </div>

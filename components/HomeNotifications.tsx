@@ -39,7 +39,8 @@ export function HomeNotifications() {
           <img
             src={encodeSrc(WIDGET_PHOTO_SRC)}
             alt="Aperçu du projet Motorola"
-            className="h-full w-full object-cover"
+            // Cadrage remonté dans la photo pour garder les trois visages
+            className="h-full w-full object-cover object-[50%_26%]"
             draggable={false}
           />
         </div>

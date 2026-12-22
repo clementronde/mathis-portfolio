@@ -13,6 +13,8 @@ export interface Project {
   instagram?: string[];
   // PDF explicatif du projet (version en ligne quand elle existe, sinon le PDF local)
   pdf?: string;
+  // GIF du projet convertis en vidéos muettes (affiche .webp du même nom), animés au survol dans Photos
+  videos?: string[];
 }
 
 const p = (folder: string, ...files: string[]) =>
@@ -215,6 +217,9 @@ export const PROJECTS: Project[] = [
     coverImage: '/images/projects/24-12-21 SHOOT ALI/MSA00194.avif',
     images: p('24-12-21 SHOOT ALI', 'MSA00194.avif', 'MSA00223.avif', 'MSA00470.avif'),
     color: '#1a0f1a',
+    // Même shoot que le projet « Le Magnolia » du Finder
+    pdf: 'https://indd.adobe.com/view/194dda6a-a4ce-4c0e-9c07-368668b6f0c9',
+    videos: ['/videos/shoot-ali.mp4'],
   },
   {
     id: 'marseille-2024',
@@ -317,6 +322,7 @@ export const PROJECTS: Project[] = [
       'https://www.instagram.com/p/DMv7t5vtb4v/',
     ],
     pdf: 'https://indd.adobe.com/view/4e21fa44-1273-49e1-b883-079aa96d2198',
+    videos: ['/videos/les-rats.mp4'],
   },
   {
     id: 'hendaye',
@@ -397,7 +403,7 @@ export const PROJECTS: Project[] = [
     year: 2025,
     description: "Séjour TBS à Sète. Méditerranée, vie étudiante et portraits de groupe.",
     coverImage: '/images/projects/25-10 TBS_SÈTE/MSA00004 2.avif',
-    images: p('25-10 TBS_SÈTE', 'MSA00004 2.avif', 'MSA00038.avif', 'MSA00146.avif', 'MSA00203.avif', 'MSA00260.avif'),
+    images: p('25-10 TBS_SÈTE', 'MSA00004 2.avif', 'MSA00038.avif', 'MSA00146.avif', 'MSA00203.avif', 'MSA00260.avif', 'MSA00071.avif', 'MSA00134.avif', 'MSA00136_1.avif', 'MSA00147.avif', 'MSA00161.avif', 'MSA00168.avif', 'MSA00221_1.avif', 'MSA00234.avif', 'MSA00253.avif'),
     color: '#0a1e2e',
     camera: 'Sony A7S III',
     instagram: [
@@ -405,14 +411,15 @@ export const PROJECTS: Project[] = [
       'https://www.instagram.com/reel/DWO7ZA0Cabd/',
     ],
     pdf: 'https://indd.adobe.com/view/589bc269-1127-4a4e-b37e-5552d43b04c7',
+    videos: ['/videos/tbs-1.mp4', '/videos/tbs-2.mp4'],
   },
   {
     id: 'heaven-alterants',
-    title: 'Heaven × Alterants',
+    title: 'Heaven × Alternants',
     category: 'Événement',
     location: 'Paris, France',
     year: 2025,
-    description: "Soirée Heaven avec les Alterants. Nuit parisienne, contenu visuel dynamique.",
+    description: "Soirée Heaven avec les Alternants. Nuit parisienne, contenu visuel dynamique.",
     coverImage: '/images/projects/25-10-17 HEAVEN_ALTERANTS/MSA00102.avif',
     images: p('25-10-17 HEAVEN_ALTERANTS', 'MSA00102.avif', 'V3 (1).avif'),
     color: '#1a0a2e',
@@ -490,6 +497,7 @@ export const PROJECTS: Project[] = [
       'https://www.instagram.com/reel/DWMbps3jMlq/',
     ],
     pdf: 'https://indd.adobe.com/view/6aa7866f-5c03-4926-97d8-51c56b91c156',
+    videos: ['/videos/marseille.mp4'],
   },
   {
     id: 'lisboa',

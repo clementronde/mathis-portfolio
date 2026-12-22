@@ -71,6 +71,10 @@ export const useWindowStore = create<WindowStore>((set) => ({
       finderNavigationVersion: id === 'finder' && folder !== undefined
         ? state.finderNavigationVersion + 1
         : state.finderNavigationVersion,
+      // Photos relancée après fermeture : retour sur Focus plutôt que sur le dernier album
+      ...(id === 'photos' && !state.openWindows.includes('photos')
+        ? { photosAlbum: null, photosNavigationVersion: state.photosNavigationVersion + 1 }
+        : {}),
       recentItems: id === 'finder' && folder && !FINDER_SECTION_IDS.includes(folder as FinderSectionId)
         ? addRecentItem(state.recentItems, { type: 'project', itemId: folder })
         : state.recentItems,
