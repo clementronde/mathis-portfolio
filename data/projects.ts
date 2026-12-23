@@ -534,12 +534,10 @@ export const PHOTO_COLLECTIONS: { id: PhotoCollection; label: string }[] = [
   { id: 'focus', label: 'FOCUS' },
 ];
 
-// D'après les commentaires de la maquette Figma (page Photos) : tout le reste est en Chroniques
+// D'après la maquette Figma puis les retours de Mathis (Walim et Heaven passés en Chroniques) : tout le reste est en Chroniques
 const FOCUS_PROJECT_IDS = [
   'shoot-les-rats',   // Campagne - Shooting, Auvergne
-  'shoot-walim',      // Street - Shooting, Paris
   'shoot-ali',        // absent de Figma, classé avec les autres shoots
-  'heaven-alterants', // Heaven - Welcome
   'tbs-sete',
   'motorola',
 ];

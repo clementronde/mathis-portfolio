@@ -105,11 +105,10 @@ function getDesktopFolderItemId(folder: string | null) {
 
 const CV_FILE_LABEL = 'CV de Mathis Straebler';
 
-function CvPreview({ compact, onOpen }: { compact: boolean; onOpen: () => void }) {
+function CvPreview({ compact }: { compact: boolean }) {
   return (
-    <motion.button
-      type="button"
-      onClick={onOpen}
+    <motion.a
+      {...externalLinkProps(CV_FILE_PATH)}
       whileHover={{ y: -2 }}
       className={`flex outline-none ${compact ? 'w-full items-center gap-3 text-left' : 'w-[min(100%,900px,90vh)] flex-col items-center gap-2'}`}
       aria-label={`Ouvrir ${CV_FILE_LABEL}`}
@@ -122,7 +121,7 @@ function CvPreview({ compact, onOpen }: { compact: boolean; onOpen: () => void }
         <span className="absolute bottom-1 right-1 rounded-sm bg-[#df3b30] px-1.5 py-0.5 text-[7px] font-bold tracking-wide text-white shadow-sm">PDF</span>
       </div>
       <span className={`${compact ? 'text-[11px]' : 'max-w-[190px] text-[11px] text-center'} font-semibold text-black/65`}>{CV_FILE_LABEL}</span>
-    </motion.button>
+    </motion.a>
   );
 }
 
@@ -213,8 +212,14 @@ const RECENT_DOCUMENT_PROJECTS: RecentDocumentProject[] = [
 ];
 export const RECENT_DOCUMENT_PROJECT_COUNT = RECENT_DOCUMENT_PROJECTS.length;
 
-function openExternal(url: string) {
-  window.open(url.startsWith('/') ? encodeSrc(url) : url, '_blank', 'noopener,noreferrer');
+// Vrais liens plutôt que window.open, que certains navigateurs bloquent (navigateurs intégrés, bloqueurs de pop-up)
+function externalLinkProps(url: string) {
+  return {
+    href: url.startsWith('/') ? encodeSrc(url) : url,
+    target: '_blank',
+    rel: 'noopener noreferrer',
+    draggable: false,
+  };
 }
 
 const SECTION_PROJECTS: Record<FinderSection, Project[]> = {
@@ -345,9 +350,8 @@ function RecentProjectsColumn({
 function RecentProjectDetails({ project, isMobile }: { project: RecentDocumentProject; isMobile: boolean }) {
   return (
     <div className={`flex flex-col ${isMobile ? 'gap-3 px-2' : 'gap-5'}`}>
-      <motion.button
-        type="button"
-        onClick={() => openExternal(project.pdfUrl)}
+      <motion.a
+        {...externalLinkProps(project.pdfUrl)}
         whileHover={{ y: -2 }}
         // L'aperçu suit la largeur de la colonne : il grandit avec la fenêtre
         className={`${isMobile ? 'w-[140px]' : 'w-[min(100%,760px,72vh)]'} flex flex-col items-start gap-2 self-start outline-none`}
@@ -368,7 +372,7 @@ function RecentProjectDetails({ project, isMobile }: { project: RecentDocumentPr
         <span className={`${isMobile ? 'text-[11px]' : 'text-[13px]'} flex items-center gap-1 font-semibold text-black/70`}>
           Voir le PDF <ExternalLink size={isMobile ? 11 : 13} />
         </span>
-      </motion.button>
+      </motion.a>
 
       <dl className={`${isMobile ? 'text-[11px]' : 'text-[13px]'} flex flex-col gap-3`}>
         <div>
@@ -383,14 +387,13 @@ function RecentProjectDetails({ project, isMobile }: { project: RecentDocumentPr
           <dt className="text-[10px] font-semibold uppercase tracking-wide text-black/40">La destination</dt>
           <dd className="mt-1 flex flex-wrap gap-1.5">
             {project.links.map((link) => (
-              <button
+              <a
                 key={link.url}
-                type="button"
-                onClick={() => openExternal(link.url)}
+                {...externalLinkProps(link.url)}
                 className="flex items-center gap-1 rounded-full bg-black/[0.05] px-2.5 py-1 text-[11px] font-medium text-black/70 transition-colors hover:bg-black/10"
               >
                 {link.label} <ExternalLink size={10} />
-              </button>
+              </a>
             ))}
           </dd>
         </div>
@@ -585,10 +588,6 @@ export function FinderWindow() {
     setSelectedProject(null);
     setActiveImageIndex(0);
     setDocumentsSelected('cv');
-  }
-
-  function openCvFile() {
-    window.open(CV_FILE_PATH, '_blank', 'noopener,noreferrer');
   }
 
   function openDesktopItem(item: DesktopItemConfig) {
@@ -904,7 +903,7 @@ export function FinderWindow() {
                         {isMobile && (
                           <div className="mt-3 border-t border-black/10 pt-3">
                             {documentsSelected === 'cv' ? (
-                              <CvPreview compact onOpen={openCvFile} />
+                              <CvPreview compact />
                             ) : recentDocumentProject ? (
                               <>
                                 <button
@@ -1036,7 +1035,7 @@ export function FinderWindow() {
                             ))}
                           </div>
                         ) : activeSection === 'documents' && documentsSelected === 'cv' ? (
-                          <CvPreview compact={false} onOpen={openCvFile} />
+                          <CvPreview compact={false} />
                         ) : visibleProjects[0] ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
